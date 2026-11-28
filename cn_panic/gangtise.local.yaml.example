@@ -1,0 +1,7 @@
+# Optional Gangtise MCP credentials for A-share attribution & US fallback data.
+# Copy this file to `cn_panic/gangtise.local.yaml` (ignored by git).
+# Or set environment variables: GANGTISE_ACCESS_KEY / GANGTISE_SECRET_KEY.
+
+access_key: ""
+secret_key: ""
+mcp_url: "https://openapi.gangtise.com/application/mcp/"

@@ -1,0 +1,6 @@
+# Optional FRED API key for US Macro Liquidity & High-Yield OAS (faster & higher rate limits).
+# Copy this file to `fred.local.yaml` (ignored by git) and fill in your free key from:
+# https://fred.stlouisfed.org/docs/api/api_key.html
+# Or set environment variable: export FRED_API_KEY="YOUR_FRED_API_KEY"
+
+api_key: "YOUR_FRED_API_KEY"

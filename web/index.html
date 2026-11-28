@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="description" content="US Panic Monitor 美股七维恐慌实时监控看板，输出客观恐慌评分、标普与苹果权重共振监测、SOXL 波动损耗、IBKR 实盘期权微结构、宏观流动性与历史复盘，绝无仓位建议。" />
+  <title>US Panic Monitor：美股恐慌监控</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳至主要内容</a>
+
+  <!-- 苹果官网风格极简导航栏（4 项看盘漏斗导航 + 双市场切换） -->
+  <header class="site-nav market-header">
+    <div class="nav-inner">
+      <div class="market-identity">
+        <a class="nav-brand" href="#overview">Panic Monitor</a>
+        <nav class="market-switch" aria-label="市场切换">
+          <a href="/" aria-current="page">美股预警</a>
+          <a href="/cn/">A 股预警</a>
+        </nav>
+      </div>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#overview">总览</a>
+        <a href="#hub">确认与走势</a>
+        <a href="#deep-lab">人性与体检</a>
+        <a href="#history-lab">历史与复盘</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-text-link" href="/api/download/excel">导出 Excel</a>
+        <button class="btn-apple-sm" id="navRefreshBtn" type="button">刷新实盘</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- 第 1 屏：纯白带 总览驾驶舱（3 秒全局定性 + 4 格机构级真源信号灯） -->
+    <section class="band band-white hero-band" id="overview">
+      <div class="container hero-stage">
+        <h1 class="hero-title">美股七维恐慌指数</h1>
+
+        <div class="hero-meta-row">
+          <span class="meta-tag" id="sessionLabel">美股盘前时段</span>
+          <span class="meta-text" id="marketDateLabel">交易日 --</span>
+          <span class="meta-text" id="clockLabel">正在同步本地引擎</span>
+        </div>
+
+        <!-- SOXL 全时段实时高频报价条（独立 3 秒刷新，点击直达 24h 分时图） -->
+        <div class="soxl-ticker-bar" id="soxlLivePill" role="button" tabindex="0" aria-label="SOXL 全时段实时行情，点击查看分时图" hidden>
+          <div class="soxl-tk-left">
+            <span class="soxl-tk-sym"><span class="soxl-live-dot"></span>SOXL</span>
+            <span class="soxl-tk-sess" id="soxlTkSess">夜盘 24h</span>
+            <strong class="soxl-tk-price" id="soxlTkPrice">--</strong>
+            <span class="soxl-tk-chg" id="soxlTkChg">--</span>
+          </div>
+          <div class="soxl-tk-right">
+            <span class="soxl-tk-meta" id="soxlTkMeta">--</span>
+            <span class="soxl-tk-time" id="soxlTkTime">3s 实时</span>
+            <span class="soxl-tk-cta">全时段分时 →</span>
+          </div>
+        </div>
+
+        <div class="hero-score-showcase">
+          <span class="hero-score-num" id="heroScoreNum">--</span>
+          <div class="hero-score-aside">
+            <span class="hero-score-max">/ 100</span>
+            <span class="level-pill pill-calm" id="heroLevelBadge">Calm</span>
+          </div>
+        </div>
+
+        <p class="hero-summary" id="heroSummary">正在读取七维指标与恐慌分档。</p>
+
+        <!-- 苹果精工水平标尺（0 至 100，清晰标注 58/68/78 升级线） -->
+        <div class="spectrum-block" aria-label="恐慌总分标尺">
+          <div class="spectrum-track">
+            <div class="spec-zone zone-calm" style="flex: 58"></div>
+            <div class="spec-zone zone-warn" style="flex: 10"></div>
+            <div class="spec-zone zone-panic" style="flex: 10"></div>
+            <div class="spec-zone zone-ext" style="flex: 22"></div>
+            <div class="spec-needle" id="specNeedle" style="left: 0%"></div>
+          </div>
+          <div class="spectrum-ticks">
+            <span style="left: 0%">0<em class="tick-word"> 平静</em></span>
+            <span style="left: 58%">58<em class="tick-word"> 警戒</em></span>
+            <span style="left: 68%">68<em class="tick-word"> 恐慌</em></span>
+            <span style="left: 78%">78<em class="tick-word"> 极端</em></span>
+            <span style="left: 100%">100</span>
+          </div>
+        </div>
+
+        <!-- 紧凑四态分档色带 -->
+        <div class="hero-regime-bar" aria-label="四态平滑分档权重">
+          <div class="prob-bar-track prob-bar-slim" id="probStackedBar" role="img" aria-label="当前评分对应的四态分档占比"></div>
+          <div class="hero-regime-meta">
+            <span class="key-item"><span class="swatch sw-calm"></span>平静 <strong id="probCalm">--%</strong></span>
+            <span class="key-item"><span class="swatch sw-warn"></span>警戒 <strong id="probWarn">--%</strong></span>
+            <span class="key-item"><span class="swatch sw-panic"></span>恐慌 <strong id="probPanic">--%</strong></span>
+            <span class="key-item"><span class="swatch sw-ext"></span>极端 <strong id="probExt">--%</strong></span>
+            <span class="hero-regime-note" id="binarySummaryPill">--</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn-apple-primary" id="refreshBtn" type="button">
+            <span id="refreshLabel">立即刷新实盘</span>
+          </button>
+          <button class="btn-apple-secondary" id="autoRefreshBtn" type="button">自动刷新：关</button>
+        </div>
+
+        <!-- 首屏 4 格核心真源信号灯：确认+CME期货 / 标普苹果SOXL回撤 / IBKR期权GEX / 宏观流动性与健康 -->
+        <div class="hero-facts-strip">
+          <div class="hero-fact">
+            <span class="fact-label">恐慌确认与 CME 实时期货</span>
+            <strong class="fact-value" id="heroConfVal">--%</strong>
+            <span class="fact-sub" id="heroVixHint">--</span>
+          </div>
+          <div class="hero-fact">
+            <span class="fact-label">标普 / 苹果 / SOXL 52w 回撤</span>
+            <strong class="fact-value" id="heroDrawdownPair">--</strong>
+            <span class="fact-sub" id="heroDrawdownSub">--</span>
+          </div>
+          <div class="hero-fact">
+            <span class="fact-label" id="heroBinaryLabel">SPY 做市商 Gamma · 跨品种隐波</span>
+            <strong class="fact-value" id="heroBinaryVal">--</strong>
+            <span class="fact-sub" id="heroBinarySub">--</span>
+          </div>
+          <div class="hero-fact">
+            <span class="fact-label">宏观流动性闸门与数据源</span>
+            <strong class="fact-value" id="heroHealthVal">--</strong>
+            <span class="fact-sub" id="heroScanSub">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 屏：柔灰带 确认、共振与走势（10 秒看清“到没到位置 + 趋势在怎么走 + 分数怎么来的”） -->
+    <section class="band band-tint" id="hub">
+      <div class="container">
+        <div class="section-intro split-intro">
+          <div>
+            <h2>确认、共振与评分走势</h2>
+            <p>上半区核验 4 项硬确认、企稳阶段与 6 大权重补跌，下半区直看总分走势与七维贡献。</p>
+          </div>
+          <div class="hub-meta-pills">
+            <button class="imminent-pill" id="imminentCatalystPill" type="button" hidden></button>
+            <span class="meta-tag" id="resonanceMeta">共振状态扫描中</span>
+          </div>
+        </div>
+
+        <!-- 顶部单阶段聚焦卡 -->
+        <div class="res-stage-bar" id="resStageBar" aria-label="大盘权重共振阶段"></div>
+
+        <!-- 上半区：左右严格等高双卡（纯白卡片浮于柔灰背景上） -->
+        <div class="two-col-bento">
+          <div class="surface-white hub-stack">
+            <div class="hub-block">
+              <div class="tile-head">
+                <h3>恐慌确认与 4 项过滤</h3>
+                <strong class="conf-headline" id="confBigNum">--%</strong>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" id="confProgressFill" style="transform: scaleX(0)"></div>
+                <div class="meter-mark-80" title="80% 接近确认提醒线"></div>
+              </div>
+              <p class="tile-caption conf-gap" id="confGapLine">正在核对四项硬过滤条件</p>
+              <div class="filter-rows" id="confirmCheckList"></div>
+            </div>
+
+            <div class="hub-block hub-divider">
+              <div class="tile-head">
+                <h3>左侧急杀与右侧企稳时钟</h3>
+                <span class="tile-note" id="phasePassBadge">企稳证据 --/4</span>
+              </div>
+              <div class="phase-steps" id="phaseStepsGrid"></div>
+              <p class="module-Lead" id="phaseDiagnosisText">正在评估近 10 日恐慌峰值、隐波回撤与下影线承接。</p>
+              <div class="check-kv-list" id="phaseChecksList"></div>
+            </div>
+          </div>
+
+          <div class="surface-white hub-stack">
+            <div class="hub-block">
+              <div class="tile-head">
+                <h3>6 大压舱石补跌雷达</h3>
+                <span class="level-pill pill-proxy" id="resFortressStatus">监测中</span>
+              </div>
+              <p class="module-Lead" id="resFortressSummary">正在监测 AAPL、MSFT、BRK-B、GOOGL、AMZN、COST 相对 52 周高点与 200 日线位置。</p>
+              <div class="viz-stack" id="resFortressViz"></div>
+            </div>
+
+            <div class="hub-block hub-divider">
+              <div class="tile-head">
+                <h3>近 60 日回撤共振曲线</h3>
+                <span class="tile-note" id="resCurveNote">52w 回撤对比</span>
+              </div>
+              <div class="viz-stack" id="resCurveViz"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下半区：恐慌评分走势图 + 七维贡献堆叠条（明细默认折叠） -->
+        <div class="hub-trend-divider" id="trends">
+          <div class="sub-band-head">
+            <h3>恐慌总分走势与下轨对照</h3>
+            <div class="segmented-control seg-sm" id="chartTabs" role="tablist">
+              <button class="seg-btn active" data-mode="daily_2026" type="button">2026 实盘</button>
+              <button class="seg-btn" data-mode="y3" type="button">近 3 年</button>
+              <button class="seg-btn" data-mode="full_11y" type="button">11 年全景</button>
+              <button class="seg-btn" data-mode="intraday" type="button">盘中实时</button>
+              <button class="seg-btn" data-mode="soxl_24h" type="button">SOXL 全时段</button>
+            </div>
+          </div>
+
+          <div class="history-feedback" role="status" hidden><span></span> <button class="btn-apple-secondary btn-compact" type="button" data-retry-history>重试历史数据</button></div>
+          <p class="tile-note" id="historyCoverage"></p>
+          <p class="tile-note" id="intradayGap" hidden></p>
+          <div class="surface-white chart-surface">
+            <div class="chart-toolbar">
+              <div class="chart-key-row">
+                <span class="key-item"><span class="swatch sw-blue"></span>恐慌总分</span>
+                <span class="key-item"><span class="swatch sw-warn"></span>58 警戒线</span>
+                <span class="key-item"><span class="swatch sw-panic"></span>68 恐慌线</span>
+                <span class="key-item"><span class="swatch sw-ext"></span>78 极端线</span>
+                <span class="key-item" id="subChartLegend"><span class="swatch sw-ink"></span>下轨：波动率</span>
+              </div>
+              <div class="segmented-control seg-sm" id="subModeTabs" role="tablist" aria-label="下轨切换">
+                <button class="seg-btn active" data-sub="default" type="button">默认</button>
+                <button class="seg-btn" data-sub="soxl" type="button">SOXL 价格</button>
+                <button class="seg-btn" data-sub="resonance" type="button">共振回撤</button>
+              </div>
+            </div>
+            <div class="canvas-wrap" id="canvasContainer">
+              <canvas id="mainChart" aria-label="美股恐慌总分与市场走势交互图表"></canvas>
+              <div class="chart-tooltip" id="chartTooltip" hidden></div>
+            </div>
+          </div>
+
+          <div class="sub-band-head" id="factors">
+            <h3>七维因子实时拆解</h3>
+            <span class="meta-tag" id="coverageMeta">7/7 数据源在线</span>
+          </div>
+          <div class="contrib-strip contrib-strip-white" id="factorContribBar" aria-label="七维贡献堆叠条"></div>
+          <details class="us-factors-fold">
+            <summary>展开 7 维因子明细卡片与阈值说明</summary>
+            <div class="factors-grid factors-grid-compact factors-grid-white" id="factorsGrid"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 屏：纯白带 人性镜像与深度体检（5 枚状态卡切换，30 秒交叉验证真假底/顶） -->
+    <section class="band band-white" id="deep-lab">
+      <div class="container">
+        <div class="section-intro split-intro">
+          <div>
+            <h2>人性镜像与深度体检</h2>
+            <p>默认展示双向人性钟摆，按需切换 IBKR 期权盘口、NYSE 广度、融券筹码与宏观流动性。</p>
+          </div>
+          <div class="hub-meta-pills">
+            <span class="level-pill pill-proxy" id="hpInflectionPill">测算中</span>
+            <span class="meta-tag" id="deepSentimentMeta">纵深引擎加载中</span>
+          </div>
+        </div>
+
+        <!-- 5 枚状态切换卡（人性钟摆 + 4 维机构微结构） -->
+        <div class="ds-strip ds-strip-tint ds-strip-5" id="dsStrip" role="tablist" aria-label="人性镜像与深度体检切换">
+          <button class="ds-strip-cell ds-strip-btn is-active" data-jump-deep="pendulum" role="tab" aria-selected="true" type="button"><span class="fact-label">人性钟摆</span><span class="level-pill pill-proxy">测算中</span></button>
+          <button class="ds-strip-cell ds-strip-btn" data-jump-deep="soxl-opt" role="tab" aria-selected="false" type="button"><span class="fact-label">期权与 L2</span><span class="level-pill pill-proxy">监测中</span></button>
+          <button class="ds-strip-cell ds-strip-btn" data-jump-deep="breadth" role="tab" aria-selected="false" type="button"><span class="fact-label">广度与 TICK</span><span class="level-pill pill-proxy">监测中</span></button>
+          <button class="ds-strip-cell ds-strip-btn" data-jump-deep="positioning" role="tab" aria-selected="false" type="button"><span class="fact-label">筹码与宏观</span><span class="level-pill pill-proxy">监测中</span></button>
+          <button class="ds-strip-cell ds-strip-btn" data-jump-deep="narrative" role="tab" aria-selected="false" type="button"><span class="fact-label">叙事与催化</span><span class="level-pill pill-proxy">监测中</span></button>
+        </div>
+
+        <!-- Tab 1（默认）：双向人性钟摆与散户镜像 -->
+        <div class="tab-panel" id="human-pendulum" data-lab="deep" data-panel="pendulum">
+          <div class="hp-layout">
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>双向人性钟摆</h3>
+                <span class="tile-note">左绝望 · 右亢奋</span>
+              </div>
+              <div id="hpGaugeBox"></div>
+            </div>
+
+            <div class="two-col-bento">
+              <div class="surface-tint">
+                <div class="tile-head">
+                  <h3>虚拟普通人镜像</h3>
+                  <span class="level-pill pill-proxy" id="hpPersonaBadge">推演中</span>
+                </div>
+                <div class="viz-stack" id="hpPersonaViz"></div>
+              </div>
+
+              <div class="surface-tint">
+                <div class="tile-head">
+                  <h3>华尔街对手盘视角</h3>
+                  <span class="level-pill pill-proxy" id="hpWsMechBadge">监测中</span>
+                </div>
+                <div class="viz-stack" id="hpWsViz"></div>
+              </div>
+            </div>
+
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>普通人独白与易踩陷阱</h3>
+                <span class="tile-note">客观情绪镜像</span>
+              </div>
+              <div id="hpMonologueBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2：期权微结构、GEX、L2 流动性与 SOXL 波动损耗 -->
+        <div class="tab-panel" data-lab="deep" data-panel="soxl-opt" hidden>
+          <div class="two-col-bento">
+            <div class="surface-tint hub-stack">
+              <div class="hub-block">
+                <div class="tile-head">
+                  <h3>SOXL 3x 波动损耗仪</h3>
+                  <span class="level-pill pill-proxy" id="resDragStatus">核算中</span>
+                </div>
+                <p class="module-Lead" id="resDragSummary">基于 SOXX 20 日实现波动率按几何复利公式测算 3 倍杠杆数学损耗。</p>
+                <div class="viz-stack" id="resDragViz"></div>
+              </div>
+              <div class="hub-block hub-divider">
+                <div class="tile-head">
+                  <h3>期权跨品种恐慌温度</h3>
+                  <span class="level-pill pill-proxy" id="resOptTempStatus">监测中</span>
+                </div>
+                <p class="module-Lead" id="resOptTempSummary">横向对比大盘、苹果与半导体常规到期平值隐波（ATM IV）及持仓 Put/Call 比。</p>
+                <div class="viz-stack" id="resOptTempViz"></div>
+              </div>
+            </div>
+
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>期权微结构、GEX 与盘口 L2</h3>
+                <span class="level-pill pill-proxy" id="dsOptStatus">监测中</span>
+              </div>
+              <p class="module-Lead" id="dsOptSummary">正在解析四点波动率曲面、5 日个股认沽比、SPY 做市商净 Gamma 及 IBKR L2 点差深度。</p>
+              <div class="viz-stack" id="dsOptViz"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3：板块广度、90% 投降日与 NYSE TICK/TRIN -->
+        <div class="tab-panel" data-lab="deep" data-panel="breadth" hidden>
+          <div class="two-col-bento">
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>核心板块出清与等权广度</h3>
+                <span class="tile-note" id="breadthSpreadNote">等权广度差 --</span>
+              </div>
+              <div class="hub-sub-meta">
+                <span class="meta-tag" id="breadthRegimeTag">结构扫描中</span>
+              </div>
+              <p class="module-Lead" id="breadthDiagnosisText">正在比对标普、纳指、半导体、软件与中小盘回撤及均线位置。</p>
+              <p class="tile-note" id="benchmarkCloses"></p>
+              <p class="tile-note" id="modulesAsOf" role="status"></p>
+              <div class="sector-rows" id="sectorBreadthList"></div>
+            </div>
+
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>内部广度、90% 投降日与 TICK/TRIN</h3>
+                <span class="level-pill pill-proxy" id="dsBreadthStatus">监测中</span>
+              </div>
+              <p class="module-Lead" id="dsBreadthSummary">正在扫描核心 50 强均线站位、90% 投降抛售日及 IBKR NYSE 官方 TICK / TRIN 极值。</p>
+              <div class="viz-stack" id="dsBreadthViz"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4：融券筹码、CFTC 与跨资产宏观流动性 -->
+        <div class="tab-panel" data-lab="deep" data-panel="positioning" hidden>
+          <div class="two-col-bento">
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>筹码、仓位与 IBKR 融券池</h3>
+                <span class="level-pill pill-proxy" id="dsPosStatus">监测中</span>
+              </div>
+              <p class="module-Lead" id="dsPosSummary">正在核算 CTA 趋势仓位、Vol-Control 杠杆、CFTC 期货净头寸及 IBKR 实时融券可借池。</p>
+              <div class="viz-stack" id="dsPosViz"></div>
+            </div>
+
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>跨资产宏观、净流动性与慢熊视角</h3>
+                <span class="tile-note" id="crossStressBadge">压力源 --/5</span>
+              </div>
+              <p class="module-Lead" id="crossDiagnosisText">正在检测美债隐波、十年期利率、日元套息、美联储净流动性与慢熊磨底状态。</p>
+              <div class="cross-rows" id="crossAssetList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5：叙事拥挤度、利空钝化与 28 日催化日历 -->
+        <div class="tab-panel" data-lab="deep" data-panel="narrative" hidden>
+          <div class="two-col-bento">
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>叙事拥挤度与利空钝化</h3>
+                <span class="level-pill pill-proxy" id="dsNarrStatus">监测中</span>
+              </div>
+              <p class="module-Lead" id="dsNarrSummary">正在聚合 CNBC、MarketWatch 与 Google News 恐慌叙事聚类，并检测近 5 日低开反包与弱势降波。</p>
+              <div class="viz-stack" id="dsNarrViz"></div>
+            </div>
+
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>28 日催化与交割倒计时</h3>
+                <span class="tile-note" id="catalystRiskBadge">未来 28 天日历</span>
+              </div>
+              <p class="module-Lead" id="catalystVolNote">正在扫描近期议息决议、通胀就业、巨头财报窗口与四巫日期权交割日程。</p>
+              <div class="cat-timeline" id="catalystTimeline" aria-label="未来 28 天宏观催化时间轴"></div>
+              <div class="event-countdown-list" id="catalystEventsList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 屏：柔灰带 历史实验室与实盘复盘（4 个并列一级 Tab） -->
+    <section class="band band-tint" id="history-lab">
+      <div class="container">
+        <div class="section-intro split-intro">
+          <div>
+            <h2>历史实验室与实盘复盘</h2>
+            <p>对照 2015–2026 共振先例、11 年回测、实盘触发后置复盘账本与压力沙盘。</p>
+          </div>
+          <div class="segmented-control" id="historyLabTabs" role="tablist" aria-label="历史实验室切换">
+            <button class="seg-btn active" data-tab="analogs" role="tab" aria-selected="true" type="button">相似历史 Top 5</button>
+            <button class="seg-btn" data-tab="records" role="tab" aria-selected="false" type="button">11 年回测与记录</button>
+            <button class="seg-btn" data-tab="ledger" role="tab" aria-selected="false" type="button">实盘复盘账本</button>
+            <button class="seg-btn" data-tab="sandbox" role="tab" aria-selected="false" type="button">情景压力沙盘</button>
+          </div>
+        </div>
+
+        <!-- Lab Tab 1：历史最相似截面 Top 5 -->
+        <div class="tab-panel" id="analogs" data-lab="history" data-panel="analogs">
+          <div class="lab-sub-head">
+            <span class="tile-note">区分「全面共振」与「局部科技回调」，对照当时苹果回撤及后续 SOXL 续跌与修复表现。</span>
+            <span class="meta-tag" id="analogSampleMeta">检索全样本</span>
+          </div>
+
+          <div class="benchmark-strip" id="analogSummaryStrip">
+            <div class="bm-cell">
+              <span class="fact-label">最高截面相似度</span>
+              <strong class="bm-num" id="anaTopSim">--%</strong>
+              <span class="bm-sub" id="anaTopDate">最接近历史先例</span>
+            </div>
+            <div class="bm-cell">
+              <span class="fact-label">相似截面后标普 60日 / 1年</span>
+              <strong class="bm-num num-pos" id="anaSpy60d">--%</strong>
+              <span class="bm-sub" id="anaSpy20d">1年均值 --%</span>
+            </div>
+            <div class="bm-cell">
+              <span class="fact-label">相似截面后 SOXL 60日最深续跌</span>
+              <strong class="bm-num num-neg" id="anaSpy1y">--%</strong>
+              <span class="bm-sub" id="anaSpyWin1y">标普 20日最深续跌 --%</span>
+            </div>
+            <div class="bm-cell">
+              <span class="fact-label">相似截面后 SOXL 1年均值</span>
+              <strong class="bm-num num-pos" id="anaSoxx1y">--%</strong>
+              <span class="bm-sub" id="anaWorst20d">SOXL 60日均值 --%</span>
+            </div>
+          </div>
+
+          <div class="surface-white table-surface">
+            <div class="table-scroll">
+              <table class="apple-table">
+                <thead>
+                  <tr>
+                    <th>相似日期与共振类型</th>
+                    <th>相似度</th>
+                    <th>隐波</th>
+                    <th>SPY回撤</th>
+                    <th>AAPL回撤</th>
+                    <th>SOXX回撤</th>
+                    <th>SPY 1年</th>
+                    <th>SOXL 60d续跌</th>
+                    <th>SOXL 1年</th>
+                  </tr>
+                </thead>
+                <tbody id="analogTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab Tab 2：11 年回测基准与实盘/历史事件表 -->
+        <div class="tab-panel" id="records" data-lab="history" data-panel="records" hidden>
+          <div class="lab-sub-head">
+            <span class="tile-note">严格规则只统计有效评分；历史事件表另列旧版规则样本。</span>
+            <div class="segmented-control seg-sm" id="tableTabs" role="tablist">
+              <button class="seg-btn active" data-tbl="recent" type="button">近期实盘日线</button>
+              <button class="seg-btn" data-tbl="events" type="button">历史恐慌事件（旧规则）</button>
+            </div>
+          </div>
+
+          <div class="history-feedback" role="status" hidden><span></span> <button class="btn-apple-secondary btn-compact" type="button" data-retry-history>重试历史数据</button></div>
+          <div class="benchmark-strip" id="benchmarkStrip">
+            <div class="bm-cell">
+              <span class="fact-label">严格规则动态触发</span>
+              <strong class="bm-num" id="bmTriggers">--</strong>
+              <span class="bm-sub" id="bmEvents">--</span>
+            </div>
+            <div class="bm-cell">
+              <span class="fact-label">触发后 60 日标普均值</span>
+              <strong class="bm-num num-pos" id="bm60d">--</strong>
+              <span class="bm-sub" id="bm60dSub">--</span>
+            </div>
+            <div class="bm-cell">
+              <span class="fact-label">触发后 1 年标普均值</span>
+              <strong class="bm-num num-pos" id="bm1y">--</strong>
+              <span class="bm-sub" id="bm1ySub">--</span>
+            </div>
+            <div class="bm-cell">
+              <span class="fact-label">20 日最深续跌与统计截止</span>
+              <strong class="bm-num" id="bmDd">--</strong>
+              <span class="bm-sub" id="bmRange">--</span>
+            </div>
+          </div>
+
+          <div class="surface-white table-surface">
+            <div class="table-scroll">
+              <table class="apple-table">
+                <thead id="dataTableHead"></thead>
+                <tbody id="dataTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab Tab 3（一级独立）：双市场实盘信号复盘账本 -->
+        <div class="tab-panel" id="ledgerPanel" data-lab="history" data-panel="ledger" hidden>
+          <div class="lab-sub-head">
+            <span class="tile-note">客观追踪每一条实盘已触发信号在 +5 / +20 / +60 个交易日后的真实涨跌与期间最大回撤（未满期如实标注）。</span>
+            <span class="meta-tag" id="ledgerSummaryMeta">读取账本中</span>
+          </div>
+          <div class="surface-white table-surface">
+            <div class="table-scroll">
+              <table class="apple-table">
+                <thead>
+                  <tr>
+                    <th>市场</th>
+                    <th>触发日期</th>
+                    <th>实盘信号</th>
+                    <th>+5 日</th>
+                    <th>+20 日（最深续跌）</th>
+                    <th>+60 日（最深续跌）</th>
+                    <th>已观测</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTableBody"><tr><td colspan="7">点击标签加载实盘信号复盘账本…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab Tab 4：情景压力测试沙盘 -->
+        <div class="tab-panel" id="sandbox" data-lab="history" data-panel="sandbox" hidden>
+          <div class="lab-sub-head">
+            <div class="preset-row preset-row-inline" id="presetBar">
+              <button class="preset-pill active" data-preset="live" type="button">当前实盘</button>
+              <button class="preset-pill" data-preset="nov20" type="button">2026-11-20 脉冲</button>
+              <button class="preset-pill" data-preset="spy10" type="button">假设标普跌满 -10%</button>
+              <button class="preset-pill" data-preset="apr2025" type="button">2025-04 关税底</button>
+              <button class="preset-pill" data-preset="mar2020" type="button">2020-03 熔断底</button>
+            </div>
+            <button class="btn-apple-secondary btn-compact" id="resetSimBtn" type="button">还原当前实盘</button>
+          </div>
+
+          <div class="sandbox-layout">
+            <div class="surface-white sim-summary-panel">
+              <span class="fact-label">沙盘推演总分</span>
+              <div class="sim-big-row">
+                <strong class="sim-big-score" id="simTotalScore">--</strong>
+                <span class="level-pill pill-calm" id="simLevelBadge">Calm</span>
+              </div>
+              <p class="sim-delta-line" id="simDeltaText" role="status">较当前实盘 +0.0</p>
+
+              <dl class="spec-list sim-spec-list">
+                <div class="spec-row">
+                  <dt>四态分档占比</dt>
+                  <dd id="simProbText">--</dd>
+                </div>
+                <div class="spec-row">
+                  <dt>确认度</dt>
+                  <dd id="simConfText">--</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="sliders-panel surface-white sliders-box" id="slidersList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>数据源：IBKR 实时只读流（OPRA 期权 / CME 23h 期货 / NBBO / 融券 / L2 / NYSE TICK），自动热备 Yahoo / Nasdaq OCC / FRED 官方 API / CFTC / CNN。</p>
+      <p>纯恐慌监测预警系统：仅输出客观评分、大盘共振诊断、SOXL 波动损耗与历史复盘统计，不构成任何投资或仓位建议。</p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

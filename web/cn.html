@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="A 股双引擎恐慌与地量监测、双向人性钟摆、权重压舱石补跌雷达、两融与宽基 ETF 净申赎及历史修复复盘。">
+  <title>A 股预警与价格修复 · Panic Monitor</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/cn.css">
+  <link rel="stylesheet" href="/cn-market.css">
+  <link rel="stylesheet" href="/cn-research.css">
+  <link rel="stylesheet" href="/cn-analogs.css">
+  <script src="/cn-analogs.js" defer></script>
+  <script src="/cn-market-events.js" defer></script>
+  <script src="/cn-market.js" defer></script>
+  <script src="/cn-research.js" defer></script>
+  <script src="/cn.js" defer></script>
+</head>
+<body class="cn-dashboard">
+  <a class="skip-link" href="#mainContent">跳至主要内容</a>
+
+  <header class="site-nav market-header">
+    <div class="nav-inner">
+      <div class="market-identity">
+        <a class="nav-brand" href="#overview">Panic Monitor</a>
+        <nav class="market-switch" aria-label="市场切换"><a href="/">美股预警</a><a href="/cn/" aria-current="page">A 股预警</a></nav>
+      </div>
+      <nav class="nav-links" aria-label="A 股页面导航">
+        <a href="#overview">总览</a>
+        <a href="#cn-hub">确认与走势</a>
+        <a href="#cn-deep">人性与筹码</a>
+        <a href="#cn-history-lab">历史与复盘</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-text-link" id="cnExport" hidden>导出 Excel</a>
+        <button class="btn-apple-sm" id="cnNavRefresh" type="button">刷新读数</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- 第 1 屏：纯白带 总览驾驶舱（3 秒全局定性 + 4 格核心真源信号灯） -->
+    <section class="band band-white hero-band" id="overview" aria-labelledby="cnTitle">
+      <div class="container hero-stage">
+        <h1 class="hero-title" id="cnTitle">A 股预警与价格修复</h1>
+        <div class="hero-meta-row">
+          <span class="meta-tag" id="cnSession">读取交易时段中</span>
+          <span class="meta-text" id="cnDate">交易日 —</span>
+          <span class="meta-text" id="cnAsOf">采样时间 —</span>
+          <span class="meta-tag cn-availability" id="cnDataFlag" hidden></span>
+        </div>
+
+        <div class="cn-pulse-banner" id="cnPulseBanner" role="status" hidden>
+          <span class="level-pill pill-warning" id="cnPulseTag">盘中脉冲</span>
+          <span class="cn-pulse-text" id="cnPulseText"></span>
+        </div>
+
+        <div class="cn-pair" id="cnScores"></div>
+        <p class="cn-thresholds" id="cnThresholds"></p>
+
+        <div class="hero-actions">
+          <button class="btn-apple-primary" id="cnRefresh" type="button">刷新读数</button>
+          <button class="btn-apple-secondary" id="cnAuto" type="button" aria-pressed="true">自动刷新：60秒</button>
+        </div>
+
+        <div class="cn-live-strip" aria-label="关键行情与资金信号" id="cnHighlights"></div>
+        <p class="cn-status" id="cnStatus" role="status" aria-live="polite">正在读取 A 股监控记录…</p>
+      </div>
+    </section>
+
+    <!-- 第 2 屏：柔灰带 确认、共振与双引擎走势（上半区严格等高，下半区走势与因子堆叠条） -->
+    <section class="band band-tint" id="cn-hub" aria-labelledby="cnHubTitle">
+      <div class="container">
+        <div class="section-intro split-intro">
+          <div>
+            <h2 id="cnHubTitle">确认、共振与评分走势</h2>
+            <p>上半区核验双引擎确认、MA20 修复与 6 大权重补跌，下半区直看双引擎走势与因子贡献。</p>
+          </div>
+          <div class="hub-meta-pills">
+            <span class="imminent-pill" id="cnImminentCatalyst" hidden></span>
+            <span class="meta-tag" id="cnResonanceMeta">共振状态扫描中</span>
+          </div>
+        </div>
+
+        <!-- 顶部单阶段聚焦卡 -->
+        <div class="res-stage-bar" id="cnResStageBar" aria-label="A 股大小盘共振阶段"></div>
+
+        <!-- 上半区：左右对称等高双卡（彻底消除原右侧三层堆叠导致的左侧大块留白） -->
+        <div class="two-col-bento">
+          <div class="surface-white hub-stack">
+            <div class="hub-block" id="conditions">
+              <div class="tile-head">
+                <h3>双引擎确认条件</h3>
+                <div class="segmented-control seg-sm" id="cnCondTabs" role="tablist" aria-label="确认条件引擎切换">
+                  <button class="seg-btn active" data-cond="stampede" role="tab" aria-selected="true" type="button">急跌</button>
+                  <button class="seg-btn" data-cond="despair" role="tab" aria-selected="false" type="button">地量</button>
+                </div>
+              </div>
+              <div id="cnConditions"></div>
+            </div>
+
+            <div class="hub-block hub-divider">
+              <div class="tile-head">
+                <h3 id="cnRepairTitle">价格修复与候选观察</h3>
+                <span class="level-pill pill-proxy" id="cnRepairState">正在读取</span>
+              </div>
+              <div class="cn-repair-compact" id="cnRepair">
+                <p class="cn-watch-note" id="cnRepairSummary">地量全确认后观察 40 个交易日，双指数收盘共站 20 日线触发修复。</p>
+                <ul class="cn-watches" id="cnWatchList" aria-label="正在跟踪的观察窗"></ul>
+                <details class="cn-watch-history" id="cnWatchHistory" hidden>
+                  <summary>最近结束的观察窗</summary>
+                  <div id="cnLastCompletedWatch"></div>
+                </details>
+              </div>
+              <div class="cn-candidate-compact" id="cnCandidate">
+                <div class="cn-sub-row">
+                  <strong>候选修复</strong>
+                  <span class="tile-note" id="cnCandidateStatus">正在读取收盘记录…</span>
+                </div>
+                <ul class="cn-watches" id="cnCandidateTracking" aria-label="仍在等待首次候选修复的风险轮"></ul>
+                <details class="cn-watch-history" id="cnCandidateHistory" hidden>
+                  <summary id="cnCandidateHistoryTitle">查看首次标记</summary>
+                  <ul class="cn-watches" id="cnCandidateMarks" aria-label="逐轮首次候选修复"></ul>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-white hub-stack">
+            <div class="hub-block">
+              <div class="tile-head">
+                <h3>6 大权重压舱石补跌雷达</h3>
+                <span class="level-pill pill-proxy" id="cnFortressStatus">监测中</span>
+              </div>
+              <p class="module-Lead" id="cnFortressSummary">正在监测红利ETF、上证50、茅台、工行、宁德与招行相对 52 周高点与 200 日线位置。</p>
+              <div class="viz-stack" id="cnFortressViz"></div>
+            </div>
+
+            <div class="hub-block hub-divider">
+              <div class="tile-head">
+                <h3>近 60 日回撤共振曲线</h3>
+                <span class="tile-note" id="cnCurveNote">52w 回撤对比</span>
+              </div>
+              <div class="viz-stack" id="cnCurveViz"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下半区：双引擎走势图 + 实时因子贡献堆叠条 -->
+        <div class="hub-trend-divider" id="history">
+          <div class="sub-band-head">
+            <div>
+              <h3 id="historyTitle">双引擎评分走势</h3>
+              <p class="tile-note" id="cnChartPeriod">读取实盘记录中…</p>
+            </div>
+            <div class="segmented-control seg-sm" role="group" aria-label="选择走势范围">
+              <button class="seg-btn active" data-period="intraday" aria-pressed="true" type="button">最近交易日分时</button>
+              <button class="seg-btn" data-period="daily" aria-pressed="false" type="button">逐日记录</button>
+            </div>
+          </div>
+
+          <div class="surface-white chart-surface">
+            <div class="cn-chart-readout" aria-live="off">
+              <span class="cn-chart-date" id="cnPointTime">—</span>
+              <span class="cn-series"><i class="cn-stampede-line" aria-hidden="true"></i>急跌踩踏 <b id="cnPointA">—</b></span>
+              <span class="cn-series"><i class="cn-despair-line" aria-hidden="true"></i>地量绝望 <b id="cnPointB">—</b></span>
+            </div>
+            <p id="cnSourceChange" class="cn-source-change" hidden></p>
+            <div class="cn-plot" id="cnPlot">
+              <canvas id="cnChart" aria-label="急跌踩踏与地量绝望评分走势图">双引擎逐条评分可在图下方查阅。</canvas>
+              <p id="cnChartEmpty" hidden>此区间暂无可绘制的评分</p>
+            </div>
+            <label class="cn-chart-control" for="cnChartPoint"><span>查看采样点</span><input id="cnChartPoint" type="range" min="0" max="0" value="0" disabled></label>
+          </div>
+
+          <div class="sub-band-head" id="factors">
+            <h3>实时因子贡献拆解</h3>
+            <div class="segmented-control seg-sm" role="group" aria-label="选择要拆解的评分">
+              <button class="seg-btn active" data-driver="stampede" aria-pressed="true" type="button">急跌提醒</button>
+              <button class="seg-btn" data-driver="despair" aria-pressed="false" type="button">地量预警</button>
+            </div>
+          </div>
+
+          <div class="contrib-strip contrib-strip-white" id="cnDriverStack" aria-label="因子贡献堆叠条"></div>
+          <details class="us-factors-fold">
+            <summary>展开各因子贡献明细与 9 项原始指标观测表</summary>
+            <article class="surface-white cn-driver" id="cnDrivers" aria-label="各因子贡献"></article>
+            <div class="surface-white cn-factor-sheet" style="margin-top:14px;">
+              <table class="cn-factor-table">
+                <thead><tr><th scope="col">指标</th><th scope="col">读数</th><th scope="col">口径与观测时间</th></tr></thead>
+                <tbody id="cnFactors"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 屏：纯白带 人性镜像与真实筹码（2 枚清晰 Tab 收拢，通栏 4 格横排零拥挤） -->
+    <section class="band band-white" id="cn-deep" aria-labelledby="cnHpTitle">
+      <div class="container">
+        <div class="section-intro split-intro">
+          <div>
+            <h2 id="cnHpTitle">人性镜像与真实筹码</h2>
+            <p>左侧看大众情绪与对手盘定价，右侧一键切至两融、宽基 ETF 净申赎、涨跌停与离岸人民币。</p>
+          </div>
+          <div class="hub-meta-pills">
+            <span class="level-pill pill-proxy" id="cnHpInflectionPill">测算中</span>
+            <div class="segmented-control seg-sm" id="cnDeepTabs" role="tablist" aria-label="A 股深度维度切换">
+              <button class="seg-btn active" data-cn-deep="pendulum" role="tab" aria-selected="true" type="button">人性钟摆与镜像</button>
+              <button class="seg-btn" data-cn-deep="chips" role="tab" aria-selected="false" type="button">筹码、宏观与催化</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 1（默认）：双向人性钟摆 -->
+        <div class="tab-panel" id="cn-pendulum" data-cn-deep-panel="pendulum">
+          <div class="hp-layout">
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>双向人性钟摆</h3>
+                <span class="tile-note">左绝望 · 右亢奋</span>
+              </div>
+              <div id="cnHpGaugeBox"></div>
+            </div>
+
+            <div class="two-col-bento">
+              <div class="surface-tint">
+                <div class="tile-head">
+                  <h3>虚拟普通人镜像</h3>
+                  <span class="level-pill pill-proxy" id="cnHpPersonaBadge">推演中</span>
+                </div>
+                <div class="viz-stack" id="cnHpPersonaViz"></div>
+              </div>
+
+              <div class="surface-tint">
+                <div class="tile-head">
+                  <h3>机构与资金对手盘视角</h3>
+                  <span class="level-pill pill-proxy" id="cnHpWsBadge">监测中</span>
+                </div>
+                <div class="viz-stack" id="cnHpWsViz"></div>
+              </div>
+            </div>
+
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>普通人独白与易踩陷阱</h3>
+                <span class="tile-note">客观情绪镜像</span>
+              </div>
+              <div id="cnHpMonologueBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2：真实筹码、汇率宏观压舱（通栏 4 格横排）+ 28 日催化 -->
+        <div class="tab-panel" id="cnChipsMacroBlock" data-cn-deep-panel="chips" hidden>
+          <div class="hp-layout">
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>A 股真实筹码与汇率宏观压舱</h3>
+                <span class="tile-note" id="cnChipsMacroMeta">上交所 / 东财 / 离岸外汇官方源</span>
+              </div>
+              <div class="cn-chips-grid-4" id="cnChipsMacroGrid"></div>
+            </div>
+
+            <div class="surface-tint">
+              <div class="tile-head">
+                <h3>未来 28 日重大催化与交割窗口</h3>
+                <span class="tile-note">期指交割 · LPR · 期权到期</span>
+              </div>
+              <div class="cn-cat-strip" id="cnCatalystStrip"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 屏：柔灰带 A 股历史实验室与实盘复盘（5 个并列一级 Tab） -->
+    <section class="band band-tint" id="cn-history-lab" aria-labelledby="cnLabTitle">
+      <div class="container">
+        <div class="section-intro split-intro">
+          <div>
+            <h2 id="cnLabTitle">历史实验室与实盘复盘</h2>
+            <p>按需切换双指数修复标记、相似行情、8 年信号复盘、实盘复盘账本或压力沙盘。</p>
+          </div>
+          <div class="segmented-control" id="cnLabTabs" role="tablist" aria-label="A 股历史实验室切换">
+            <button class="seg-btn active" data-cn-tab="market" role="tab" aria-selected="true" type="button">指数与修复标记</button>
+            <button class="seg-btn" data-cn-tab="analogs" role="tab" aria-selected="false" type="button">相似行情 Top 5</button>
+            <button class="seg-btn" data-cn-tab="research" role="tab" aria-selected="false" type="button">历史信号复盘</button>
+            <button class="seg-btn" data-cn-tab="ledger" role="tab" aria-selected="false" type="button">实盘复盘账本</button>
+            <button class="seg-btn" data-cn-tab="sandbox" role="tab" aria-selected="false" type="button">双引擎压力沙盘</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="market" data-cn-panel="market">
+          <div id="cnMarketPanel"><p class="cn-module-note">正在读取指数收盘记录…</p></div>
+          <p id="cnMarketError" class="cn-module-note" role="status" hidden></p>
+        </div>
+
+        <div class="tab-panel" id="analogs" data-cn-panel="analogs" hidden>
+          <div id="cnAnalogPanel"><p class="cn-module-note">正在匹配历史行情…</p></div>
+          <p id="cnAnalogError" class="cn-module-note" role="status" hidden></p>
+        </div>
+
+        <div class="tab-panel" id="research" data-cn-panel="research" hidden>
+          <div id="cnResearchPanel"><p class="cn-module-note">正在读取历史信号记录…</p></div>
+          <p id="cnResearchError" class="cn-module-note" role="status" hidden></p>
+        </div>
+
+        <div class="tab-panel" id="cnLedger" data-cn-panel="ledger" hidden>
+          <div class="lab-sub-head">
+            <span class="tile-note">客观追踪双市场已触发实盘信号在 +5 / +20 / +60 交易日后的真实表现（未满期诚实标注）。</span>
+            <span class="meta-tag" id="cnLedgerMeta">读取账本中</span>
+          </div>
+          <div class="surface-white table-surface">
+            <div class="table-scroll">
+              <table class="apple-table">
+                <thead>
+                  <tr>
+                    <th>市场</th>
+                    <th>触发日期</th>
+                    <th>实盘信号</th>
+                    <th>+5 日</th>
+                    <th>+20 日（最深续跌）</th>
+                    <th>+60 日（最深续跌）</th>
+                    <th>已观测</th>
+                  </tr>
+                </thead>
+                <tbody id="cnLedgerBody"><tr><td colspan="7">点击标签加载实盘信号复盘账本…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="cnSandbox" data-cn-panel="sandbox" hidden>
+          <div class="lab-sub-head">
+            <div class="preset-row preset-row-inline" id="cnPresetBar">
+              <button class="preset-pill active" data-cn-preset="live" type="button">当前实盘</button>
+              <button class="preset-pill" data-cn-preset="feb2024" type="button">2024-02 微盘踩踏</button>
+              <button class="preset-pill" data-cn-preset="sep2024" type="button">2024-09 极致地量</button>
+              <button class="preset-pill" data-cn-preset="oct2018" type="button">2018-10 质押底</button>
+            </div>
+            <button class="btn-apple-secondary btn-compact" id="cnResetSimBtn" type="button">还原当前实盘</button>
+          </div>
+
+          <div class="sandbox-layout">
+            <div class="surface-white sim-summary-panel">
+              <span class="fact-label">沙盘推演 · 急跌踩踏</span>
+              <div class="sim-big-row">
+                <strong class="sim-big-score" id="cnSimStampede">--</strong>
+                <span class="level-pill pill-calm" id="cnSimStampedePill">CALM</span>
+              </div>
+              <span class="fact-label cn-sim-gap">沙盘推演 · 地量绝望</span>
+              <div class="sim-big-row">
+                <strong class="sim-big-score cn-teal-num" id="cnSimDespair">--</strong>
+                <span class="level-pill pill-calm" id="cnSimDespairPill">CALM</span>
+              </div>
+              <p class="sim-delta-line" role="status" id="cnSimNote">拖动右侧滑块实时测算双引擎得分与门禁状态。</p>
+            </div>
+            <div class="sliders-panel surface-white sliders-box" id="cnSlidersList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <article class="cn-delivery" aria-labelledby="cnDeliveryTitle">
+        <details class="cn-delivery-fold">
+          <summary id="cnDeliveryTitle">本地提醒投递记录 · <span id="cnDeliveryStatus">正在读取…</span></summary>
+          <ul class="cn-events" id="cnDeliveryEvents"></ul>
+          <p class="cn-last-alert" id="cnLastAlert" hidden></p>
+        </details>
+      </article>
+      <p>A 股监控记录使用北京时间。数据源：上交所期权无模型隐波/ETF份额、东财两融/涨跌停、离岸人民币与中金所基差；纯客观监测，不构成任何投资或仓位建议。</p>
+    </div>
+  </footer>
+  <noscript><p>启用 JavaScript 以查看 A 股本地监控记录。</p></noscript>
+</body>
+</html>

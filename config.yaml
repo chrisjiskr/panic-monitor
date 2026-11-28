@@ -1,0 +1,99 @@
+# Panic LEAPS - 恐慌打分 + SOXL/TQQQ 激进版
+# 基于 2015-2026 回测数据驱动（10 个真实事件）
+
+# ============================================================
+# 一、恐慌打分（不动，回测验证有效）
+# ============================================================
+weights:
+  vix: 25           # VIX 绝对值
+  vix_term: 10      # VIX / VIX3M 期限结构（>1.0 倒挂为机构恐慌抛售特征）
+  drawdown: 20      # SPY 距 52w 高点回撤（回测 1y 胜率 100%，提升为核心压舱石）
+  tech_drawdown: 10 # SOXX 半导体距 52w 高点回撤
+  vvix: 5           # VVIX（与 VIX 相关性 0.714，降权去冗余）
+  hy_spread: 10     # 高收益债 OAS（绝对值 + 近 20 日扩张幅度双触发）
+  fear_greed: 20    # CNN Fear & Greed Index
+
+drawdown_target: SPY
+tech_drawdown_target: SOXX
+
+# 触发等级（v3 - 按 2015-2026 线性插值历史 95%/98%/99% 分位重标定 + 5 分滞回防抖）
+thresholds:
+  warning: 58       # 警戒：准备弹药、关注新闻
+  buy: 68           # 观察确认：进入连续天数计数
+  doubledown: 78    # 极端：关注满弹药入场
+  hysteresis: 5     # 降级滞回缓冲（跌破阈值 - 5 分才降级，防止临界点反复弹窗）
+
+output:
+  data_dir: data
+  history_file: scores.csv
+  intraday_file: intraday_scores.csv
+  excel_file: panic_monitor.xlsx
+
+# 监控模式（默认纯恐慌监控：不输出仓位/股数建议，仓位由本人决定）
+monitor:
+  show_playbook: false          # true 才会拉取 SOXL/TQQQ 报价并打印仓位清单
+  intraday_interval_min: 5      # 美股盘中刷新与记录频率（分钟）
+
+# ============================================================
+# 二、账户规模（仅在手动运行 place_orders.py 或开启 show_playbook 时使用）
+# ============================================================
+account:
+  size_usd: 100000
+
+# ============================================================
+# 三、恐慌确认过滤与可选杠杆 ETF 参数
+# ============================================================
+leveraged_etf:
+  enabled: true
+
+  # 弹药 = 总账户中等待恐慌的现金/短债比例
+  # v1 = 30%, v2 = 40%（更激进）
+  ammo_pct: 0.40
+
+  # 标的分配（数据上 SOXL 远超 TQQQ）
+  allocation:
+    SOXL: 0.70    # 主力
+    TQQQ: 0.30    # 缓冲
+
+  # 入场过滤（必须全部满足，且实盘通知在美东 15:30 尾盘锁定）
+  entry_filters:
+    min_peak_score: 68
+    min_duration_days: 3      # 连续 3 个交易日达标（防日内噪声 / 假突破）
+    min_vix: 25
+    min_spy_drawdown: 0.10    # SPY 距 52w 高点 >= -10%
+
+  # 分批入场（每跌 -15% 加一档）
+  layers:
+    - name: T1_trigger
+      pct_of_sym: 0.30
+      drawdown_from_T1: 0.00
+    - name: T2_minus15
+      pct_of_sym: 0.30
+      drawdown_from_T1: 0.15
+    - name: T3_minus30
+      pct_of_sym: 0.25
+      drawdown_from_T1: 0.30
+    - name: T4_minus50
+      pct_of_sym: 0.15
+      drawdown_from_T1: 0.50
+
+  # 退出规则（任一触发即执行）
+  exit_rules:
+    take_profit_30_at_double: true        # 涨 +100% 平 30%
+    take_profit_50_at_52w_high: true      # 回到 52w 高 95% 平 50%
+    full_exit_max_hold_days: 730          # 24 月强平（防 vol decay）
+    stop_loss_from_avg_cost: 0.65         # 从平均成本跌 65% 强平
+
+# ============================================================
+# 四、Broker (IBKR) 配置
+# Live 三开关任一不满足都强制 paper:
+#   1. broker.mode = "live"
+#   2. broker.i_understand_real_money = true
+#   3. shell env IBKR_LIVE_CONFIRM=YES
+# ============================================================
+broker:
+  client: gateway        # gateway / tws
+  mode: paper            # paper / live
+  i_understand_real_money: false
+  client_id: 1
+  host: 127.0.0.1

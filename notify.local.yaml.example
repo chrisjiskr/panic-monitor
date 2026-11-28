@@ -1,0 +1,13 @@
+# Optional mobile push notifications (Bark / Telegram / Feishu).
+# Copy this file to `notify.local.yaml` (ignored by git) and fill in any channel(s) you use.
+# You can also provide these via env vars: BARK_URL, TG_BOT_TOKEN, TG_CHAT_ID, FEISHU_WEBHOOK.
+
+bark:
+  url: "" # e.g. https://api.day.app/YOUR_BARK_DEVICE_KEY
+
+telegram:
+  bot_token: ""
+  chat_id: ""
+
+feishu:
+  webhook: ""

@@ -1,0 +1,35 @@
+# ===== 1. 本地机密与凭据（严禁上传 GitHub）=====
+*.local.yaml
+*.local.yml
+*.local.json
+.env
+.env.*
+*secret*
+*token*
+*.pem
+*.key
+
+# ===== 2. 运行时实盘数据、缓存、日志与数据库（避免与常开 Mac 冲突覆盖）=====
+data/*
+!data/backtest_history.csv
+!data/analog_extra_history.csv
+cn_panic/data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.xlsx
+*.lock
+
+# ===== 3. 虚拟环境、打包文件与系统垃圾 =====
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+*.tar.gz
+*.zip

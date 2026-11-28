@@ -1,0 +1,163 @@
+html:has(.cn-dashboard), body.cn-dashboard { scroll-behavior: smooth; }
+.cn-dashboard {
+  --cn-blue: var(--accent);
+  --cn-teal: #06756a;
+}
+.cn-dashboard [hidden] { display: none !important; }
+.cn-dashboard section[id] { scroll-margin-top: 72px; }
+.cn-dashboard button:focus-visible, .cn-dashboard a:focus-visible { outline-offset: 3px; }
+.cn-dashboard .hero-band { padding-top: clamp(40px, 5.5vw, 68px); padding-bottom: 32px; }
+.cn-dashboard .hero-title { margin-bottom: 16px; }
+.cn-dashboard .hero-meta-row { gap: 8px 16px; margin-bottom: 24px; }
+.cn-dashboard .cn-availability { color: var(--c-warn); background: var(--c-warn-bg); }
+.cn-dashboard .hero-actions { margin: 20px 0 28px; }
+.cn-dashboard .btn-apple-secondary[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+.cn-pulse-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-tint);
+  border: 1px solid var(--c-warn-bar);
+  text-align: left;
+}
+.cn-pulse-banner.is-squeeze { border-color: var(--c-panic-bar); }
+.cn-pulse-text { font-size: 13px; color: var(--ink-primary); line-height: 1.5; }
+
+.cn-pair {
+  display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px; margin: 4px 0 12px; text-align: left;
+}
+.cn-engine {
+  min-width: 0; border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+  padding: 20px clamp(16px, 2.5vw, 28px); background: var(--bg-white); box-shadow: var(--shadow-subtle);
+}
+.cn-engine h2 { font-size: clamp(18px, 1.8vw, 21px); letter-spacing: -.02em; line-height: 1.35; }
+.cn-engine .cn-explainer { font-size: 13px; color: var(--ink-muted); margin-top: 4px; }
+.cn-tally { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 8px; flex-wrap: wrap; }
+.cn-tally strong { font: 700 clamp(40px, 5vw, 60px)/1 var(--font-display); letter-spacing: -.05em; }
+.cn-tally small { color: var(--ink-muted); font-size: clamp(13px, 1.6vw, 16px); }
+.cn-tally .level-pill { margin-left: auto; align-self: center; }
+.cn-dashboard .pill-warning { color: var(--c-warn); }
+.cn-dashboard .pill-calm { color: var(--c-calm); }
+.cn-scale { position: relative; margin: 16px 0 4px; height: 8px; border-radius: var(--radius-bar); display: flex; gap: 2px; background: var(--bg-tint); }
+.cn-scale .spec-zone { height: 100%; }
+.cn-scale .spec-needle { width: 14px; height: 14px; border-width: 3px; }
+.cn-thresholds { align-self: flex-start; color: var(--ink-muted); font-size: 12px; text-align: left; }
+.cn-round-summary { margin-top: 12px; font-size: 13px; font-weight: 550; color: var(--ink-primary); }
+.cn-round-details { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font-size: 12px; }
+.cn-round-details > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.cn-round-details dt { color: var(--ink-muted); }
+.cn-round-details dd { margin: 0; font-weight: 550; color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+
+/* Compact Repair & Candidate inside Hub */
+.cn-repair-compact { display: flex; flex-direction: column; gap: 8px; }
+.cn-candidate-compact { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 6px; }
+.cn-sub-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cn-sub-row strong { font-size: 13px; font-weight: 600; color: var(--ink-primary); }
+.cn-repair-prices { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.cn-repair-index { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-size: 12px; color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+.cn-repair-index strong { color: var(--ink-primary); }
+.cn-watches, .cn-events, .cn-channel-list { list-style: none; margin: 0; padding: 0; }
+.cn-watch, .cn-event { padding: 12px 0 0; margin-top: 8px; border-top: 1px solid var(--border-soft); min-width: 0; }
+.cn-watch-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.cn-watch-heading h3, .cn-event h3 { font-size: 14px; line-height: 1.45; color: var(--ink-primary); font-weight: 600; }
+.cn-watch-note { font-size: 12px; color: var(--ink-secondary); line-height: 1.5; }
+.cn-watch-history { margin-top: 8px; font-size: 12px; color: var(--ink-secondary); }
+.cn-watch-history summary { width: fit-content; cursor: pointer; font-weight: 500; color: var(--accent); }
+.cn-watch-history .cn-watch { padding-left: 12px; border-left: 2px solid var(--border-soft); }
+
+/* Live 4-fact Strip */
+.cn-live-strip { width: 100%; border-top: 1px solid var(--border-soft); padding-top: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: left; gap: 12px 24px; }
+.cn-live-strip .fact-value { font-size: clamp(18px, 2vw, 24px); letter-spacing: -.03em; }
+.cn-live-strip .fact-label, .cn-live-strip .fact-sub { font-size: 12px; }
+.cn-status { width: 100%; margin-top: 16px; color: var(--ink-muted); font-size: 12px; text-align: left; }
+.cn-status[data-alert="true"] { color: var(--c-warn); }
+
+/* Condition Progress Bars inside Hub */
+.cn-cond-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.cn-cond-pct { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--ink-primary); }
+.cn-cond-pct.is-despair { color: var(--cn-teal); }
+.cn-cond-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.cn-cond-item { display: flex; flex-direction: column; gap: 6px; }
+.cn-cond-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; }
+.cn-cond-name { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink-primary); }
+.cn-cond-vals { font-size: 12px; color: var(--ink-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cn-cond-vals strong { color: var(--ink-primary); }
+
+/* Catalyst Compact Strip inside Hub Right Col */
+.cn-cat-strip { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 8px; }
+.cn-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-secondary); }
+.cn-cat-row strong { color: var(--ink-primary); font-weight: 500; }
+.cn-cat-cd { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--bg-white); color: var(--ink-secondary); font-weight: 600; white-space: nowrap; }
+.cn-cat-cd.is-high { background: var(--c-warn-bg); color: var(--c-warn); }
+
+/* Score Trend Chart */
+.cn-chart-readout { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; font-size: 13px; margin-bottom: 12px; color: var(--ink-secondary); }
+.cn-chart-date { font-weight: 600; color: var(--ink-primary); }
+.cn-source-change { color: var(--ink-secondary); font-size: 12px; margin: -4px 0 12px; }
+.cn-series { display: inline-flex; gap: 6px; align-items: center; }
+.cn-series i { width: 18px; height: 0; display: inline-block; }
+.cn-stampede-line { border-top: 3px solid var(--cn-blue); }
+.cn-despair-line { border-top: 3px dashed var(--cn-teal); }
+.cn-series b { color: var(--ink-primary); min-width: 3ch; }
+.cn-plot { position: relative; width: 100%; height: clamp(220px, 28vw, 300px); }
+.cn-plot canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+.cn-plot p { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-muted); font-size: 14px; }
+.cn-chart-control { display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+.cn-chart-control input[type="range"] { flex: 1; min-width: 0; height: 36px; background: linear-gradient(var(--border-hairline), var(--border-hairline)) center/100% 3px no-repeat; cursor: pointer; }
+
+/* Factor Drivers + Collapsible Raw Table */
+.cn-module-note { font-size: 13px; color: var(--ink-secondary); line-height: 1.6; }
+.cn-driver-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.cn-driver-head h3 { font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
+.cn-driver-head > span { font-size: 12px; color: var(--ink-muted); }
+.cn-driver-list { list-style: none; padding: 0; margin: 12px 0; }
+.cn-driver-row { display: grid; grid-template-columns: minmax(120px, .32fr) minmax(45px, 1fr) minmax(68px, .15fr); align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+.cn-driver-row strong { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cn-driver-track { background: var(--bg-tint); height: 8px; border-radius: var(--radius-bar); overflow: hidden; }
+.cn-driver-bar { display: block; background: var(--cn-blue); height: 100%; border-radius: inherit; }
+.cn-driver[data-engine="despair"] .cn-driver-bar { background: var(--cn-teal); }
+.cn-driver-row.is-missing { color: var(--ink-muted); }
+.cn-driver-row.is-missing .cn-driver-track { height: 0; border-top: 1px dashed var(--border-hairline); }
+
+.cn-raw-details { margin-top: 16px; }
+.cn-raw-details > summary { cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent); width: fit-content; margin-bottom: 12px; }
+.cn-factor-sheet { padding: 4px 24px; }
+.cn-factor-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cn-factor-table th, .cn-factor-table td { text-align: left; padding: 12px 8px; }
+.cn-factor-table th:first-child, .cn-factor-table td:first-child { padding-left: 0; }
+.cn-factor-table th:last-child, .cn-factor-table td:last-child { padding-right: 0; }
+.cn-factor-table thead th { font-weight: 500; color: var(--ink-muted); font-size: 12px; }
+.cn-factor-table tbody tr { border-top: 1px solid var(--border-soft); }
+.cn-factor-table tbody th { font-weight: 550; }
+.cn-factor-table td:nth-child(2) { font-weight: 650; white-space: nowrap; }
+.cn-factor-table td:last-child { font-size: 12px; color: var(--ink-secondary); }
+
+/* Sandbox & Delivery Fold */
+.cn-sim-gap { margin-top: 16px; display: block; }
+.cn-teal-num { color: var(--cn-teal); }
+.cn-delivery { width: 100%; text-align: left; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+.cn-delivery-fold > summary { cursor: pointer; font-size: 12px; color: var(--ink-secondary); width: fit-content; }
+.cn-delivery-fold > summary span[data-attention="true"] { color: var(--c-warn); font-weight: 600; }
+.cn-channel-list { display: flex; gap: 6px 10px; flex-wrap: wrap; margin-top: 8px; }
+.cn-channel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 3px 9px; border-radius: 8px; background: var(--bg-tint); color: var(--ink-secondary); font-size: 12px; }
+.cn-channel[data-status="unknown"], .cn-channel[data-status="retry"] { color: var(--c-warn); background: var(--c-warn-bg); }
+.cn-last-alert { font-size: 12px; color: var(--ink-secondary); margin-top: 8px; }
+
+@media (max-width: 680px) {
+  .cn-live-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cn-pair { grid-template-columns: 1fr; gap: 12px; }
+  .cn-engine { padding: 16px; }
+  .cn-tally strong { font-size: 38px; }
+  .cn-repair-prices { grid-template-columns: 1fr; }
+  .cn-factor-sheet { padding: 0 16px; }
+  .cn-driver-row { grid-template-columns: minmax(84px, .8fr) minmax(30px, 1fr) auto; gap: 8px; }
+  .cn-chart-readout { gap: 4px 12px; }
+  .cn-chart-date { flex-basis: 100%; }
+}
