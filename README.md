@@ -6,9 +6,22 @@
 
 ---
 
+## 界面预览 (Screenshots)
+
+### 美股七维恐慌与宏观流动性总览
+![US Panic Monitor Dashboard](docs/screenshots/us-dashboard.png)
+
+### A 股双引擎恐慌与地量磨底总览
+![CN Dual-Engine Panic Monitor Dashboard](docs/screenshots/cn-dashboard.png)
+
+### SOXL 24 小时全时段分时与七维因子拆解
+![SOXL 24h All-Session Chart](docs/screenshots/us-soxl-24h.png)
+
+---
+
 ## 核心特性
 
-### 1. 美股七维恐慌监控 (`/us/`)
+### 1. 美股七维恐慌监控 (`/`)
 - **7 维综合恐慌打分**（`config.yaml` 可调权重 + 5 分滞回防抖）：
   - `VIX` 绝对值、`VIX / VIX3M` 期限倒挂、`SPY` 52 周回撤、`SOXX` 半导体 52 周回撤、`VVIX`、高收益债 `HY OAS` 信用利差、CNN Fear & Greed。
 - **右侧过热与阴跌监测**：同步追踪过热温度计、阴跌磨底探测器（Slow-Bear Grind）、企业回购静默期与月末/季末再平衡窗口。
@@ -48,7 +61,7 @@ pip install -r requirements.txt
 .venv/bin/python scripts/web_server.py --host 127.0.0.1 --port 8788
 ```
 浏览器打开：
-- 美股看板：`http://127.0.0.1:8788/us/`
+- 美股看板：`http://127.0.0.1:8788/`
 - A 股看板：`http://127.0.0.1:8788/cn/`
 
 ### 3. 手动跑一次采集（生成本地缓存数据）
