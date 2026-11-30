@@ -14,6 +14,9 @@
 ### A 股双引擎恐慌与地量磨底总览
 ![CN Dual-Engine Panic Monitor Dashboard](docs/screenshots/cn-dashboard.png)
 
+### A 股双创 ETF 执行雷达（托底参照、净申赎、雪球微结构与抄底水温）
+![CN STAR & ChiNext ETF Execution Radar](docs/screenshots/cn-execution-radar.png)
+
 ### SOXL 24 小时全时段分时与七维因子拆解
 ![SOXL 24h All-Session Chart](docs/screenshots/us-soxl-24h.png)
 
