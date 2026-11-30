@@ -14,6 +14,9 @@
 ### 华尔街机构定价与融资管道雷达（VRP · COR3M · CCC−BB · SOFR−IORB · 动量踩踏 · 破低三票背离）
 ![US Wall Street Microstructure & Funding Radar](docs/screenshots/us-wall-street-radar.png)
 
+### 美股核心 6 标的期权异动与资金重心（SPY · QQQ · SMH · SOXL · NVDA · AAPL）
+![US Core 6 Options Flow & Vol/OI Radar](docs/screenshots/us-options-flow.png)
+
 ### A 股双引擎恐慌与地量磨底总览
 ![CN Dual-Engine Panic Monitor Dashboard](docs/screenshots/cn-dashboard.png)
 
