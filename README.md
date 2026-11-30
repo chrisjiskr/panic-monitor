@@ -11,6 +11,9 @@
 ### 美股七维恐慌与宏观流动性总览
 ![US Panic Monitor Dashboard](docs/screenshots/us-dashboard.png)
 
+### 华尔街机构定价与融资管道雷达（VRP · COR3M · CCC−BB · SOFR−IORB · 动量踩踏 · 破低三票背离）
+![US Wall Street Microstructure & Funding Radar](docs/screenshots/us-wall-street-radar.png)
+
 ### A 股双引擎恐慌与地量磨底总览
 ![CN Dual-Engine Panic Monitor Dashboard](docs/screenshots/cn-dashboard.png)
 
